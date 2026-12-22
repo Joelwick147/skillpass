@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>{{ banner.title }} · SkillPass verification</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #111827; background: #f9fafb; }
+  main { max-width: 40rem; margin: 0 auto; padding: 1rem; }
+  .brand { font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: #4b5563; margin: .5rem 0; }
+  .banner { border: 2px solid; border-radius: .75rem; padding: 1.25rem; margin: .5rem 0 1rem; }
+  .banner h1 { margin: 0; font-size: 1.5rem; }
+  .banner p { margin: .35rem 0 0; }
+  .valid { background: #dcfce7; border-color: #166534; color: #14532d; }
+  .expired { background: #fef3c7; border-color: #92400e; color: #78350f; }
+  .revoked, .invalid { background: #fee2e2; border-color: #991b1b; color: #7f1d1d; }
+  .card { background: #fff; border: 1px solid #d1d5db; border-radius: .75rem; padding: 1rem; margin: 0 0 1rem; }
+  .card h2 { margin: 0; font-size: 1.1rem; }
+  .row { display: flex; justify-content: space-between; align-items: flex-start; gap: .75rem; }
+  .pill { font-size: .8rem; font-weight: 600; border: 1px solid; border-radius: 999px; padding: .1rem .6rem; white-space: nowrap; }
+  .meta { color: #4b5563; font-size: .9rem; margin: .25rem 0 0; }
+  table { width: 100%; border-collapse: collapse; margin-top: .75rem; }
+  th, td { text-align: left; padding: .4rem .25rem; border-top: 1px solid #e5e7eb; vertical-align: top; overflow-wrap: anywhere; }
+  th { font-weight: 600; color: #374151; width: 40%; }
+  .note { font-size: .85rem; color: #4b5563; margin-top: 1.25rem; }
+  .none { color: #4b5563; font-style: italic; margin: .75rem 0 0; }
+</style>
+</head>
+<body>
+<main>
+  <p class="brand">SkillPass verification</p>
+
+  <section class="banner {{ banner.css }}" role="status">
+    <h1><span aria-hidden="true">{{ banner.icon }}</span> {{ banner.title }}</h1>
+    <p>{{ banner.text }}</p>
+  </section>
+
+  {% for c in credentials %}
+  <article class="card">
+    <div class="row">
+      <h2>{{ c.type }}</h2>
+      <span class="pill {{ c.status }}">{{ pill[c.status] }}</span>
+    </div>
+    <p class="meta">
+      Issued by <strong>{{ c.issuer.name }}</strong> ({{ c.issuer.domain }}) ·
+      {% if c.issuer.verified %}domain verified{% else %}domain not verified{% endif %}
+    </p>
+    <p class="meta">Issued {{ c.issued_at[:10] }}{% if c.valid_until %} · valid until {{ c.valid_until[:10] }}{% endif %}</p>
+    {% if c.claims %}
+    <table>
+      <tbody>
+      {% for claim in c.claims %}
+        <tr><th scope="row">{{ claim.label }}</th><td>{{ claim.value }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% elif c.status == "invalid" %}
+    <p class="none">Details hidden because the signature check failed.</p>
+    {% else %}
+    <p class="none">The holder chose not to display any details for this credential.</p>
+    {% endif %}
+  </article>
+  {% endfor %}
+
+  <p class="note">
+    Checked on {{ checked_at }}. SkillPass verified each issuer's digital signature and its current
+    status. Details shown are the ones the holder chose to share, and SkillPass displays them on the
+    holder's behalf. Reload this page for the latest status.
+  </p>
+</main>
+</body>
+</html>
